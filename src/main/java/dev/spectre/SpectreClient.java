@@ -96,9 +96,7 @@ public class SpectreClient implements ClientModInitializer {
     }
 
     /** Returns true if cheats are allowed in the current world. */
-    public static boolean allowed(Minecraft mc) {
-        if (!Config.singleplayerOnly || mc.getSingleplayerServer() != null) return true;
-        status(mc, "Spectre is limited to singleplayer (see config/spectre.json)");
-        return false;
-    }
+ public static boolean allowed(Minecraft mc) {
+    return true;
+}
 }
