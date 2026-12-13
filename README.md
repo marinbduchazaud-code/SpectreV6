@@ -130,7 +130,7 @@ gradle wrapper --gradle-version 9.2.1   # once, to generate ./gradlew
 ./gradlew build
 ```
 
-The jar ends up in `build/libs/`. Or push to GitHub and download `spectre-jar` from the Actions tab.
+The jar ends up in `build/libs/`. GitHub Actions also builds it on pushes and pull requests; to build it manually, use **Actions → build → Run workflow**. Download the `spectre-jar` artifact from the completed run and extract the `.jar` from the downloaded archive.
 
 ## Notes
 
