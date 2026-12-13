@@ -8,6 +8,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
@@ -18,7 +19,7 @@ import java.util.Map;
 
 /**
  * SPECTRE ClickGUI: category sidebar, searchable module cards, settings panel on the right.
- * Mouse input is polled each frame (left/right edge detection) so it does not depend on Screen event signatures.
+ * Mouse clicks come from the Screen events (1.21.9+ MouseButtonEvent) and are consumed once per frame.
  */
 public class ClickGui extends Screen {
     private static final int SIDE = 78;
@@ -41,7 +42,7 @@ public class ClickGui extends Screen {
     private EditBox search;
     private int scroll;
     private float openT;
-    private boolean wasL, wasR;
+    private boolean clickL, clickR, heldL;
     private Setting.Num dragging;
     private int dragX, dragW;
     private int px, py, pw, ph;
@@ -61,9 +62,9 @@ public class ClickGui extends Screen {
         search.setHint(Component.literal("Search..."));
         this.addRenderableWidget(search);
 
-        Minecraft mc = Minecraft.getInstance();
-        wasL = mc.mouseHandler.isLeftPressed();
-        wasR = mc.mouseHandler.isRightPressed();
+        clickL = false;
+        clickR = false;
+        heldL = false;
         openT = 0f;
     }
 
@@ -75,6 +76,23 @@ public class ClickGui extends Screen {
     @Override
     public boolean isPauseScreen() {
         return false;
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (event.button() == 0) {
+            clickL = true;
+            heldL = true;
+        } else if (event.button() == 1) {
+            clickR = true;
+        }
+        return super.mouseClicked(event, doubleClick);
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (event.button() == 0) heldL = false;
+        return super.mouseReleased(event);
     }
 
     // Mouse wheel scrolls the module list (no @Override on purpose: a signature change just disables scrolling)
@@ -124,12 +142,11 @@ public class ClickGui extends Screen {
         float e = 1f - (1f - openT) * (1f - openT);
         int y0 = py + (int) ((1f - e) * 14f);
 
-        boolean dl = mc.mouseHandler.isLeftPressed();
-        boolean dr = mc.mouseHandler.isRightPressed();
-        boolean cl = dl && !wasL;
-        boolean cr = dr && !wasR;
-        wasL = dl;
-        wasR = dr;
+        boolean dl = heldL;
+        boolean cl = clickL;
+        boolean cr = clickR;
+        clickL = false;
+        clickR = false;
 
         // ---- window
         g.fill(px - 1, y0 - 1, px + pw + 1, y0 + ph + 1, C_BORDER);
